@@ -7,7 +7,9 @@
 
 ## Executive Summary
 
-**PROCUREX** is a production-grade, deployment-ready procurement intelligence and decision-support platform designed for government procurement officers on the Government e-Marketplace (GeM).
+This repository contains the Next.js and Python implementation of PROCUREX. See the [backend tests](backend/tests/) for the workflow checks. For the separate TypeScript prototype with mock tender data, see [GeM Bid Compliance](https://github.com/n-a-n-d-a-n/gem-bid-compliance).
+
+**PROCUREX** is a procurement decision-support prototype designed for government procurement officers on the Government e-Marketplace (GeM).
 
 The system combines intelligent document processing, PyMuPDF text extraction, Tesseract OCR, deterministic compliance rules, government verification adapters, NetworkX entity graph intelligence, IsolationForest anomaly detection, evidence-grounded Policy RAG (GFR 2017 & GeM manual), officer decision governance, and a tamper-evident SHA-256 audit ledger.
 
