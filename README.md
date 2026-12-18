@@ -1,5 +1,7 @@
 # PROCUREX — AI-Powered Integrated Bid Compliance Verification & Governance Platform
 
+[![Project checks](https://github.com/n-a-n-d-a-n/bid-sentinal/actions/workflows/checks.yml/badge.svg)](https://github.com/n-a-n-d-a-n/bid-sentinal/actions/workflows/checks.yml)
+
 > **SIH Problem Statement**: SIH26100  
 > **Tagline**: Verify. Explain. Detect. Decide.
 
@@ -91,34 +93,44 @@ The system combines intelligent document processing, PyMuPDF text extraction, Te
 
 ---
 
-## Quick Start & Running Locally
+## Run the synthetic demo locally
 
-### 1. Master Seed & Bootstrap (Backend)
+Use Python 3.11, Node.js 22 with npm, and Docker Compose. Start in the repository root. Use a disposable local database because the seed scripts write demo records. The [Compose file](docker-compose.yml) provides PostgreSQL with pgvector, Redis and MinIO.
+
 ```bash
-# Navigate to backend
+docker compose up -d postgres redis minio
+docker compose ps
 cd backend
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
-# Execute SIH One-Command Master Bootstrap
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. For a fresh checkout, copy [the example configuration](.env.example) to `backend/.env`. Keep the localhost service addresses, set a local `SECRET_KEY` and confirm `ENABLE_DEMO_MODE=true`. If you changed Compose credentials, match them here.
+
+Once PostgreSQL is healthy, run these commands from `backend/`.
+
+```bash
 python scripts/sih_bootstrap.py
+python -m uvicorn app.main:app --reload
 ```
 
-### 2. Start Frontend
+The [demo script](backend/scripts/sih_bootstrap.py) applies Alembic migrations to an existing database and runs the [scenario and policy seeds](backend/scripts/seed_demo_all.py). It stops on migration errors. Check the database URL and service logs before retrying. Model training and service readiness are separate from seeding.
+
+From a second terminal at the repository root, inspect the readiness response and start the UI.
+
 ```bash
-# Navigate to frontend
+curl http://localhost:8000/api/v1/system/readiness
 cd frontend
-
-# Install & start dev server
-npm install
+npm ci
 npm run dev
-
-# Open in browser: http://localhost:3000
 ```
 
-### 3. Pre-Flight Health & System Readiness
-```bash
-# Query system readiness endpoint
-curl -X GET http://localhost:8000/api/v1/system/readiness
-```
+Open [the local UI](http://localhost:3000). Review individual service statuses before presenting a demo.
+
+## Verification
+
+From `backend/`, run `python -m unittest discover -s tests -p test_sih_bootstrap.py` for the offline setup checks used by CI. These mock migrations and seeding. Run `python -m pytest tests` with the project dependencies installed for the broader backend suite.
 
 ---
 
